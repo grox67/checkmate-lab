@@ -1,0 +1,1 @@
+export async function readScoresheet(file){const {createWorker}=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');const worker=await createWorker('eng');try{const {data}=await worker.recognize(file);return data.text.replace(/[|]/g,'1').replace(/\s+/g,' ').trim()}finally{await worker.terminate()}}
