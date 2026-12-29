@@ -1,0 +1,3 @@
+import {Chess} from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+export function parseGame(text){const game=new Chess();const clean=text.replace(/\[.*?\]\s*/gs,'').replace(/\{[^}]*\}/g,' ').replace(/\([^)]*\)/g,' ').replace(/\$\d+/g,' ').replace(/\d+\.(\.\.)?/g,' ').replace(/1-0|0-1|1\/2-1\/2|\*/g,' ').trim();const tokens=clean.split(/\s+/).filter(Boolean);const moves=[];for(let i=0;i<tokens.length;i++){try{const m=game.move(tokens[i],{sloppy:true});if(!m)throw Error('Illegal or unclear move');moves.push({...m,fen:game.fen()})}catch(e){return {game,moves,error:{token:tokens[i],index:i+1,message:e.message}}}}return {game,moves,error:null}}
+export function exportPgn(game){return game.pgn({max шир:80})}
