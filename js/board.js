@@ -1,0 +1,9 @@
+import {Chess} from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+const glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
+export class BoardView{constructor(el,onMove){this.el=el;this.onMove=onMove;this.flipped=false;this.selected=null;this.legal=[];this.last=[];this.game=new Chess();this.render()}
+setPosition(game,last=[]){this.game=game;this.last=last;this.selected=null;this.legal=[];this.render()}
+flip(){this.flipped=!this.flipped;this.render()}
+render(){this.el.innerHTML='';const files=this.flipped?['h','g','f','e','d','c','b','a']:['a','b','c','d','e','f','g','h'];const ranks=this.flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];const board=this.game.board();for(const rank of ranks)for(const file of files){const sq=file+rank;const row=8-rank;const col=file.charCodeAt(0)-97;const piece=this.game.get(sq);const d=document.createElement('button');d.className='board-square '+((row+col)%2===0?'light':'dark');d.dataset.square=sq;d.setAttribute('role','gridcell');if(this.last.includes(sq))d.classList.add('last');if(this.selected===sq)d.classList.add('selected');if(this.legal.includes(sq))d.classList.add('legal');if(col===0){d.classList.add('coord','rank');d.dataset.rank=rank}if(rank===(this.flipped?1:8)){d.classList.add('coord','file');d.dataset.file=file}if(piece){const s=document.createElement('span');s.className='piece '+(piece.color==='w'?'white':'black');s.textContent=glyph[piece.color][piece.type];d.append(s)}d.addEventListener('click',()=>this.click(sq));this.el.append(d)}}
+click(sq){const p=this.game.get(sq);if(this.selected){try{const m=this.game.move({from:this.selected,to:sq,promotion:'q'});if(m){this.selected=null;this.legal=[];this.render();this.onMove(m);return}}catch{}}
+if(p&&p.color===this.game.turn()){this.selected=sq;this.legal=this.game.moves({square:sq,verbose:true}).map(m=>m.to)}else{this.selected=null;this.legal=[]}this.render()}
+}
